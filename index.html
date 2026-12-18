@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lab Digital Cahaya — Iqro-AI (Laboratorium Virtual IPAS Kelas V)</title>
+
+  <!-- Google Fonts: Inter & Scheherazade New (Teks Al-Qur'an) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --primary-from: #7C5CFA;
+      --primary-to: #6344F5;
+      --bg-canvas: #F4F6FD;
+    }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      color: #0F172A;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-arab {
+      font-family: 'Scheherazade New', 'Traditional Arabic', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 2.65;
+      word-spacing: 0.22em;
+      letter-spacing: 0;
+    }
+
+    .gradient-hero {
+      background: linear-gradient(135deg, #7C5CFA 0%, #6344F5 55%, #4F46E5 100%);
+    }
+
+    .card-soft {
+      background: #FFFFFF;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 28px -8px rgba(79, 70, 229, 0.09), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .scroll-touch {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-touch::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Area canvas interaktif agar gesture drag/sentuh mulus di HP & iPad */
+    .lab-canvas-interactive {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lab-canvas-interactive:active {
+      cursor: grabbing;
+    }
+
+    /* Slider konsisten lintas browser */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #6344F5;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(99, 68, 245, 0.4);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #6344F5;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(99, 68, 245, 0.4);
+      cursor: pointer;
+    }
+
+    /* Cegah auto-zoom Safari iOS saat mengetik */
+    @media (max-width: 768px) {
+      input, textarea, select {
+        font-size: 16px !important;
+      }
+    }
+
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .print-only { display: block !important; }
+      .card-soft { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER UTAMA LAB DIGITAL IQRO-AI                                      -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 glass-bar border-b border-slate-200/80 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Identitas -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-2xl gradient-hero text-white flex items-center justify-center shadow-md shadow-indigo-500/25">
+          <i data-lucide="flask-conical" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-black text-slate-900 truncate">Lab Digital Cahaya</h1>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-[#6344F5] text-[10px] font-extrabold shrink-0">Iqro-AI</span>
+          </div>
+          <p class="text-[11px] font-semibold text-slate-500 truncate">IPAS Kelas V • Bab 4 Mengungkap Rahasia Cahaya & STEM</p>
+        </div>
+      </div>
+
+      <!-- Kontrol Kanan: Pilih Nama Siswa, XP, Suara, Ref, Jurnal -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Pilih Siswa / Praktikan -->
+        <button onclick="openStudentModal()" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center gap-1.5 transition max-w-[140px] sm:max-w-[200px]">
+          <i data-lucide="user-circle-2" class="w-4 h-4 text-[#6344F5] shrink-0"></i>
+          <span id="hdr-student-name" class="truncate">Praktikan Umum</span>
+        </button>
+
+        <!-- Badge XP & Misi -->
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-black">
+          <span>⭐ <span id="hdr-xp">0</span> XP</span>
+          <span class="text-amber-300">|</span>
+          <span>🎯 <span id="hdr-missions">0/10</span></span>
+        </div>
+
+        <!-- Toggle Audio Efek -->
+        <button id="btn-sound-toggle" onclick="toggleSound()" title="Suara Efek Lab" class="min-h-[38px] w-9 sm:w-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Tombol Konsep & Tadabbur -->
+        <button onclick="openConceptModal()" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold flex items-center gap-1.5 transition">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Konsep & Qur'an</span>
+        </button>
+
+        <!-- Tombol Jurnal & Cetak -->
+        <button onclick="scrollToJournal()" class="min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl gradient-hero text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md shadow-indigo-500/20 hover:opacity-95 transition">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Jurnal</span>
+          <span id="hdr-log-count" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px]">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasi 5 Modul Lab Digital (Horizontal scrollable di HP, rapi di Desktop) -->
+    <div class="border-t border-slate-100 bg-white/80">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto scroll-touch" id="lab-nav-bar">
+        <!-- Dirender oleh JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- RUANG KERJA UTAMA LAB DIGITAL (CANVAS + PANEL KONTROL + MISI)         -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4 pb-12 space-y-5">
+
+    <!-- Status Bar Mobile XP & Misi -->
+    <div class="sm:hidden flex items-center justify-between px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200/70 text-xs font-extrabold text-amber-900 no-print">
+      <span>⭐ Poin Praktikum: <strong id="mob-xp">0 XP</strong></span>
+      <span>🎯 Misi Selesai: <strong id="mob-missions">0 / 10</strong></span>
+    </div>
+
+    <!-- GRID UTAMA: KIRI (CANVAS & METERAN LIVE) | KANAN (KONTROL & MISI STEM) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start no-print">
+
+      <!-- KOLOM KIRI: PANGGUNG SIMULASI CANVAS (8 KOLOM) -->
+      <div class="lg:col-span-8 space-y-3.5">
+        <div class="card-soft rounded-[28px] overflow-hidden">
+          <!-- Header Panggung Lab -->
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="lab-stage-badge" class="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-900 text-[10px] font-black uppercase shrink-0">LAB 1</span>
+              <div class="min-w-0">
+                <h2 id="lab-stage-title" class="text-sm sm:text-base font-black truncate">Pembiasan Cahaya & Hukum Snellius</h2>
+                <p id="lab-stage-hint" class="text-[11px] text-indigo-200 truncate">Geser senter/laser langsung di layar atau gunakan slider sudut di samping!</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="togglePlayPause()" id="btn-play-pause" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-extrabold flex items-center gap-1 transition">
+                <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+                <span id="lbl-play-pause">Jeda</span>
+              </button>
+              <button onclick="resetCurrentLab()" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-extrabold flex items-center gap-1 transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Area Canvas Responsif -->
+          <div id="lab-canvas-wrap" class="relative w-full bg-slate-950">
+            <canvas id="main-lab-canvas" class="lab-canvas-interactive"></canvas>
+            <!-- Petunjuk Drag Mengambang -->
+            <div id="drag-pill" class="pointer-events-none absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/70 backdrop-blur-sm border border-white/15 text-[10px] font-bold text-amber-200 flex items-center gap-1">
+              <span>👆 Geser objek langsung di kanvas</span>
+            </div>
+          </div>
+
+          <!-- Panel Telemetri / Pembacaan Sensor Real-Time -->
+          <div id="live-telemetry-bar" class="p-4 bg-slate-50 border-t border-slate-200/80 space-y-2">
+            <!-- Dirender dinamis oleh JS -->
+          </div>
+        </div>
+
+        <!-- Baris Aksi Cepat Catat Jurnal + Tahap Discovery Learning -->
+        <div class="card-soft rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <div class="w-9 h-9 shrink-0 rounded-2xl bg-indigo-50 text-[#6344F5] flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="text-xs font-black text-slate-900">Rekam Data Percobaan Ini ke Jurnal Lab</p>
+              <p class="text-[11px] text-slate-500">Parameter sudut, medium, & kesimpulan fisik akan tersimpan otomatis (+15 XP).</p>
+            </div>
+          </div>
+          <button onclick="recordObservationSnapshot()" class="min-h-[44px] px-5 py-2.5 rounded-2xl gradient-hero text-white text-xs font-extrabold shadow-md shadow-indigo-500/20 hover:opacity-95 active:scale-[0.99] transition shrink-0 flex items-center justify-center gap-1.5">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>Catat Pengamatan (+15 XP)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN: PANEL KONTROL PARAMETER & MISI TANTANGAN (4 KOLOM) -->
+      <div class="lg:col-span-4 space-y-4">
+        <!-- Panel Kontrol Spesifik Lab Aktif -->
+        <div class="card-soft rounded-[28px] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#6344F5]"></i>
+              <span>Panel Kontrol Alat Lab</span>
+            </h3>
+            <span id="ctrl-mode-tag" class="px-2 py-0.5 rounded-lg bg-indigo-50 text-[#6344F5] text-[10px] font-extrabold">Interaktif</span>
+          </div>
+          <div id="lab-controls-panel" class="space-y-4">
+            <!-- Dirender dinamis oleh JS -->
+          </div>
+        </div>
+
+        <!-- Panel Misi Tantangan STEM / Discovery Learning -->
+        <div class="card-soft rounded-[28px] p-4 sm:p-5 space-y-3 bg-gradient-to-br from-indigo-50/60 to-white">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+              <i data-lucide="target" class="w-4 h-4 text-amber-500"></i>
+              <span>Misi Eksperimen Otomatis</span>
+            </h3>
+            <span id="lab-mission-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">0/2</span>
+          </div>
+          <p class="text-[11px] text-slate-600">Lakukan percobaan di kanvas hingga sistem memverifikasi misimu secara otomatis!</p>
+          <div id="lab-missions-list" class="space-y-2">
+            <!-- Dirender dinamis oleh JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAGIAN BAWAH: LEMBAR KERJA DISCOVERY LEARNING & JURNAL PENGAMATAN   -->
+    <!-- =================================================================== -->
+    <section id="journal-section" class="card-soft rounded-[28px] p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-[#6344F5] text-[10px] font-extrabold uppercase">LEMBAR PRAKTIKUM DIGITAL • DISCOVERY LEARNING</span>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 mt-1">Jurnal Pengamatan & Kesimpulan Lab Cahaya</h2>
+          <p class="text-xs text-slate-500">Praktikan: <strong id="jrn-student-name" class="text-slate-800">Praktikan Umum</strong> • Kelas V SD • Bab 4 Mengungkap Rahasia Cahaya</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button onclick="exportJournalCsv()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Ekspor CSV</span>
+          </button>
+          <button onclick="window.print()" class="min-h-[40px] px-4 py-2 rounded-xl gradient-hero text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm hover:opacity-95 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Cetak Laporan PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Kolom Tahapan Ilmiah (Hipotesis -> Pengolahan -> Kesimpulan) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <label for="inp-hypothesis" class="block text-xs font-black text-indigo-900">1. Dugaan Sementara (Hipotesis)</label>
+          <textarea id="inp-hypothesis" rows="2" oninput="saveNotebookField('hypothesis', this.value)" placeholder="Contoh: Jika cahaya masuk dari udara ke air, sinarnya akan membelok mendekati garis normal..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium outline-none focus:border-[#6344F5]"></textarea>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <label for="inp-verification" class="block text-xs font-black text-violet-900">2. Pembuktian Hasil Lab (Verification)</label>
+          <textarea id="inp-verification" rows="2" oninput="saveNotebookField('verification', this.value)" placeholder="Apakah hasil percobaan di Lab Digital membuktikan dugaan awalmu? Jelaskan datanya..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium outline-none focus:border-[#6344F5]"></textarea>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <label for="inp-conclusion" class="block text-xs font-black text-emerald-900">3. Kesimpulan Umum (Generalization)</label>
+          <textarea id="inp-conclusion" rows="2" oninput="saveNotebookField('conclusion', this.value)" placeholder="Tuliskan kesimpulan utama tentang sifat cahaya dan manfaatnya bagi kehidupan..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium outline-none focus:border-[#6344F5]"></textarea>
+        </div>
+      </div>
+
+      <!-- Tabel Data Rekaman Lab -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-slate-900">Tabel Data Rekaman Pengamatan (<span id="tbl-log-count">0</span>)</h3>
+          <button onclick="openClearLogsConfirm()" id="btn-clear-logs" class="no-print text-[11px] font-extrabold text-rose-600 hover:underline hidden">Hapus Semua Catatan</button>
+        </div>
+        <div id="journal-logs-container" class="overflow-x-auto">
+          <!-- Dirender dinamis oleh JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PILIH NAMA PRAKTIKAN (32 SISWA KELAS V ATAU UMUM)               -->
+  <!-- ===================================================================== -->
+  <div id="student-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-pop">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-black text-slate-900">👤 Pilih Identitas Praktikan</h3>
+          <p class="text-[11px] text-slate-500">Nama akan tampil di Jurnal & Laporan Cetak Praktikum.</p>
+        </div>
+        <button onclick="closeStudentModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Pilih dari Daftar 32 Siswa Kelas V:</label>
+          <select id="select-roster-student" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800">
+            <!-- Diisi JS -->
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Atau Ketik Nama Sendiri:</label>
+          <input id="input-custom-student" type="text" placeholder="Ketik nama lengkap jika tidak ada di daftar..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeStudentModal()" class="flex-1 min-h-[42px] rounded-2xl bg-slate-100 text-slate-700 text-xs font-extrabold">Batal</button>
+          <button onclick="applyStudentSelection()" class="flex-1 min-h-[42px] rounded-2xl gradient-hero text-white text-xs font-extrabold">Simpan Nama</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KONSEP SAINS BAB 4 + BOBO.ID & TADABBUR AL-QUR'AN               -->
+  <!-- ===================================================================== -->
+  <div id="concept-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm items-center justify-center p-3 sm:p-5 no-print">
+    <div class="bg-white w-full max-w-2xl max-h-[88dvh] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-black text-slate-900">📖 Buku Saku Sains Cahaya & Tadabbur Al-Qur'an</h3>
+          <p class="text-[11px] text-slate-500">Ringkasan IPAS SDBI Kelas V Bab 4 + Pengayaan Hukum Snellius (Bobo.id)</p>
+        </div>
+        <button onclick="closeConceptModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700 leading-relaxed">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+            <p class="font-black text-indigo-950 mb-1">1. Hukum Pembiasan (Snellius)</p>
+            <p>Syarat bias: melewati <strong>2 medium berbeda kerapatan</strong> dan datang <strong>miring</strong>. Dari renggang ke rapat (Udara → Air) cahaya melambat & membelok <strong>mendekati garis normal</strong>; dari rapat ke renggang (Air → Udara) membelok <strong>menjauhi garis normal</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-violet-50/70 border border-violet-100">
+            <p class="font-black text-violet-950 mb-1">2. Dispersi Pelangi (Hal. 9–11)</p>
+            <p>Cahaya putih terurai melewati prisma atau tetes air hujan menjadi 6 warna: <strong>Merah, Jingga, Kuning, Hijau, Biru, Ungu</strong>. Dalam eksperimen gelas air + cermin + senter, air menguraikan cahaya dan cermin memantulkannya ke dinding.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100">
+            <p class="font-black text-amber-950 mb-1">3. Pembentukan Bayangan (Hal. 12–14)</p>
+            <p><strong>Benda gelap</strong> (kayu) menghasilkan bayangan tegas, <strong>benda buram</strong> (plastik warna) bayangan redup/berwarna, <strong>benda bening</strong> (kaca) tanpa bayangan. Siang hari matahari tinggi → bayangan pendek; Pagi & Sore → bayangan panjang.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100">
+            <p class="font-black text-sky-950 mb-1">4. Pemantulan & Merambat Lurus</p>
+            <p>Cahaya adalah gelombang elektromagnetik yang merambat lurus bahkan di ruang hampa. Pada cermin rata terjadi <strong>pemantulan teratur</strong> ($\theta_i = \theta_r$), pada air bergelombang terjadi <strong>pemantulan baur</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Tadabbur Al-Qur'an -->
+        <div class="p-4 rounded-3xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black">TADABBUR AL-QUR'AN • BAB 4 CAHAYA</span>
+            <span class="text-[10px] font-extrabold text-emerald-800">QS. An-Naba': 13 & QS. An-Nur: 35</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white border border-emerald-100 space-y-1.5">
+            <p lang="ar" dir="rtl" class="font-arab text-2xl sm:text-3xl text-right text-slate-900">وَّجَعَلْنَا سِرَاجًا وَّهَّاجًاۖ</p>
+            <p class="italic font-semibold text-emerald-800">Wa ja'alnā sirājaw wahhājā.</p>
+            <p class="text-slate-700">"Dan Kami menjadikan pelita yang sangat terang (matahari)." <strong>(QS. An-Naba': 13)</strong></p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white border border-emerald-100 space-y-1.5">
+            <p lang="ar" dir="rtl" class="font-arab text-xl sm:text-2xl text-right text-slate-900">اَللّٰهُ نُوْرُ السَّمٰوٰتِ وَالْاَرْضِۗ ... نُوْرٌ عَلٰى نُوْرٍۗ يَهْدِى اللّٰهُ لِنُوْرِهٖ مَنْ يَّشَاۤءُۗ</p>
+            <p class="text-slate-700">"Allah (pemberi) cahaya (pada) langit dan bumi... Cahaya di atas cahaya (berlapis-lapis). Allah memberi petunjuk menuju cahaya-Nya kepada orang yang Dia kehendaki." <strong>(QS. An-Nur: 35)</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KONFIRMASI HAPUS JURNAL (TANPA confirm() BAWAAN BROWSER)        -->
+  <!-- ===================================================================== -->
+  <div id="confirm-clear-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4 animate-pop">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Hapus Semua Catatan Jurnal?</h3>
+          <p class="text-xs text-slate-500">Tabel rekaman pengamatan akan dikosongkan.</p>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeClearLogsConfirm()" class="flex-1 min-h-[40px] rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Batal</button>
+        <button onclick="confirmClearLogs()" class="flex-1 min-h-[40px] rounded-xl bg-rose-600 text-white text-xs font-extrabold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Root -->
+  <div id="toast-root" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none no-print"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA KONSTANTA, DAFTAR 32 SISWA, & KONFIGURASI 5 MODUL LAB DIGITAL
+    // =========================================================================
+    const LAB_STORAGE_KEY = 'iqro_ai_standalone_lab_cahaya_v1';
+
+    const STUDENT_ROSTER = [
+      'Praktikan Umum (Kelas V)',
+      'ADEEVA MAISYAA AZ ZAHRA', 'ALAN AKBAR SAPUTRA', 'ARSAKHA ALKHALIFI SETYAWAN',
+      'AUFA RAFLI SAIF', 'AUFAR PARASRAYA ATTHARAFISQY', 'CLAUDYA SHIDQIA LUBNA',
+      'ELISHA RENA SUPRAPTI', 'EVELYN AYSHA RAMADHEEN', 'FATIHA OHANNA KAILANI',
+      'HAIDAR SYAFI FIRDAUZ', 'IYAS JAISY MUHAMMAD', 'MAULIDA AUFA AHIMSA',
+      'MUHAMMAD ARKHAM GHANI BAWAZIER', 'MUHAMMAD BASSAM ABQORY', 'MUHAMMAD GALANG HANINDRA',
+      'MUHAMMAD GIBRAN ARAFAT', 'MUHAMMAD WILDAN AL FARUQ', 'MUNA DZAR RIZQIA MAULIDA',
+      'MYESHA ALULA KANDRA', 'NARENDRA FIKO AZZAKY', 'NAUFAL SHIDQI ATS TSAQIB',
+      'PRADITA PATRIANI', 'PRASCA HIRO KHALIFA', 'PUTRA YULIAN WASKITO',
+      'RAIHANUM INARA', 'RANIN NAMIYAH', 'RASYA CHALIF ATAYA', 'RIO RAMADHAN',
+      'SARFARAZ RIZAL GIBRAN', 'SHAVIRA NAILA PUTRI', 'SWENZKA PREVIA P.', 'TRUSTY MUSLIMAH'
+    ];
+
+    const MEDIA_CATALOG = {
+      udara:   { name: 'Udara',   n: 1.00, topColor: '#F8FAFC', botColor: '#F1F5F9', accent: '#64748B' },
+      air:     { name: 'Air',     n: 1.33, topColor: '#E0F2FE', botColor: '#BAE6FD', accent: '#0284C7' },
+      kaca:    { name: 'Kaca',    n: 1.50, topColor: '#E0E7FF', botColor: '#C7D2FE', accent: '#4F46E5' },
+      berlian: { name: 'Berlian', n: 2.42, topColor: '#F3E8FF', botColor: '#DDD6FE', accent: '#7C3AED' }
+    };
+
+    const LAB_MODULES = [
+      {
+        id: 'snellius',
+        badge: 'LAB 1',
+        shortName: 'Pembiasan Snellius',
+        title: 'Pembiasan Cahaya & Hukum Snellius (Refraksi)',
+        hint: 'Geser laser langsung di kanvas untuk mengubah sudut datang & amati pembelokan sinar!',
+        icon: 'waypoints'
+      },
+      {
+        id: 'dispersi',
+        badge: 'LAB 2',
+        shortName: 'Dispersi & Pelangi',
+        title: 'Dispersi Prisma & Eksperimen "Ayo Cari Tahu"',
+        hint: 'Ubah sudut senter atau cermin di gelas air untuk memunculkan 6 warna spektrum pelangi!',
+        icon: 'rainbow'
+      },
+      {
+        id: 'bayangan',
+        badge: 'LAB 3',
+        shortName: 'Bayangan & Silinder',
+        title: 'Pembentukan Bayangan, Jenis Benda & Silinder',
+        hint: 'Geser matahari pagi–siang–sore di langit atau uji bayangan silinder dari dua arah!',
+        icon: 'sun-dim'
+      },
+      {
+        id: 'pantul',
+        badge: 'LAB 4',
+        shortName: 'Pemantulan Cahaya',
+        title: 'Pemantulan Teratur (Cermin) vs Tidak Teratur (Baur)',
+        hint: 'Bandingkan berkas sinar pantul pada cermin rata dengan permukaan air bergelombang!',
+        icon: 'flip-horizontal-2'
+      },
+      {
+        id: 'lurus',
+        badge: 'LAB 5',
+        shortName: 'Merambat Lurus',
+        title: 'Pembuktian Cahaya Merambat Lurus (3 Karton Berlubang)',
+        hint: 'Geser Karton Tengah ke atas/bawah di kanvas untuk meluruskan ketiga lubang cahaya!',
+        icon: 'move-horizontal'
+      }
+    ];
+
+    const LAB_MISSIONS = [
+      { id: 'm_snell_in', lab: 'snellius', xp: 25, title: 'Uji Udara → Air sudut 45°', desc: 'Atur Medium 1 = Udara, Medium 2 = Air, dan sudut datang di antara 42°–48°.' },
+      { id: 'm_snell_tir', lab: 'snellius', xp: 30, title: 'Temukan Pemantulan Sempurna!', desc: 'Gunakan Air/Kaca ke Udara lalu perbesar sudut datang hingga melebihi sudut kritis.' },
+      { id: 'm_disp_prisma', lab: 'dispersi', xp: 25, title: 'Uraikan 6 Warna di Prisma', desc: 'Arahkan sinar putih mengenai Prisma Kaca dan aktifkan Label Spektrum Warna.' },
+      { id: 'm_disp_gelas', lab: 'dispersi', xp: 30, title: 'Eksperimen Gelas + Cermin (Hal. 10)', desc: 'Pindah ke mode "Ayo Cari Tahu", lalu arahkan sudut cermin (35°–55°) agar pelangi muncul jelas di dinding.' },
+      { id: 'm_bay_siang', lab: 'bayangan', xp: 25, title: 'Bayangan Terpendek Tengah Hari', desc: 'Geser matahari ke Pukul 12:00 dengan Benda Gelap hingga bayangan tepat di bawah benda.' },
+      { id: 'm_bay_silinder', lab: 'bayangan', xp: 30, title: 'Silinder Berbayangan Bulat', desc: 'Buka mode "Silinder (Hal. 12)" lalu putar orientasi silinder hingga bayangan di layar berbentuk Bulat!' },
+      { id: 'm_pan_teratur', lab: 'pantul', xp: 25, title: 'Buktikan Hukum Pemantulan (θi = θr)', desc: 'Pilih Cermin Datar, aktifkan Busur Derajat, dan atur sudut datang di sekitar 30°.' },
+      { id: 'm_pan_baur', lab: 'pantul', xp: 25, title: 'Amati Pemantulan Baur Air', desc: 'Pilih Air Bergelombang dan naikkan tinggi ombak hingga > 60%.' },
+      { id: 'm_lur_sejajar', lab: 'lurus', xp: 25, title: 'Sejajarkan 3 Lubang Karton', desc: 'Geser Karton 2 tepat ke tengah (0 mm) sehingga cahaya menembus lurus sampai layar mata.' },
+      { id: 'm_lur_halang', lab: 'lurus', xp: 25, title: 'Buktikan Cahaya Tidak Membelok', desc: 'Geser Karton 2 menjauh (> 40 mm) untuk membuktikan cahaya terhenti saat lubang tak sejajar.' }
+    ];
+
+    // =========================================================================
+    // 2. STATE APLIKASI & PERSISTENSI LOCALSTORAGE
+    // =========================================================================
+    function createDefaultLabState() {
+      return {
+        studentName: 'Praktikan Umum (Kelas V)',
+        xp: 0,
+        completedMissions: [],
+        logs: [],
+        notebook: {
+          hypothesis: '',
+          verification: '',
+          conclusion: ''
+        },
+        soundEnabled: true,
+        isPlaying: true,
+        activeLab: 'snellius',
+        // Parameter Lab 1: Snellius
+        snell: {
+          med1: 'udara',
+          med2: 'air',
+          angle: 42,
+          showProtractor: true,
+          showStraightLine: true,
+          showStraw: false
+        },
+        // Parameter Lab 2: Dispersi & Ayo Cari Tahu
+        disp: {
+          scene: 'prisma', // prisma | gelas_cermin
+          angle: 35,
+          mirrorAngle: 45,
+          showLabels: true,
+          flashlightOn: true
+        },
+        // Parameter Lab 3: Bayangan & Silinder
+        bay: {
+          scene: 'matahari', // matahari | silinder
+          hour: 9.0,
+          autoCycle: false,
+          objType: 'gelap', // gelap | buram | bening
+          buramColor: '#F59E0B',
+          cylinderOrient: 'samping', // samping (persegi panjang) | alas (bulat)
+          lampDistance: 55
+        },
+        // Parameter Lab 4: Pemantulan
+        pan: {
+          surface: 'cermin', // cermin | air | kasar
+          angle: 40,
+          rayCount: 5, // 1 | 5
+          waveHeight: 55,
+          showProtractor: true
+        },
+        // Parameter Lab 5: Merambat Lurus
+        lur: {
+          cardOffset: 38, // -70 .. +70 (0 = lurus sempurna)
+          sourceType: 'lilin' // lilin | senter
+        }
+      };
+    }
+
+    function loadLabState() {
+      const def = createDefaultLabState();
+      try {
+        const raw = localStorage.getItem(LAB_STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        return {
+          ...def,
+          ...parsed,
+          snell: { ...def.snell, ...(parsed.snell || {}) },
+          disp: { ...def.disp, ...(parsed.disp || {}) },
+          bay: { ...def.bay, ...(parsed.bay || {}) },
+          pan: { ...def.pan, ...(parsed.pan || {}) },
+          lur: { ...def.lur, ...(parsed.lur || {}) },
+          notebook: { ...def.notebook, ...(parsed.notebook || {}) }
+        };
+      } catch (e) {
+        return def;
+      }
+    }
+
+    let state = loadLabState();
+
+    function saveLabState() {
+      try {
+        localStorage.setItem(LAB_STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. AUDIO EFEK RINGAN (WEB AUDIO API — TANPA FILE EKSTERNAL)
+    // =========================================================================
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.08) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playMissionChime() {
+      playTone(523.25, 0.12, 'triangle', 0.09);
+      setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.09), 90);
+      setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.1), 180);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveLabState();
+      const btn = document.getElementById('btn-sound-toggle');
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${state.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+      if (state.soundEnabled) playTone(520, 0.08);
+      showToast(state.soundEnabled ? 'Suara efek lab diaktifkan.' : 'Suara efek lab dimatikan.', 'info');
+    }
+
+    // =========================================================================
+    // 4. UTILITAS UI, TOAST, & MODAL
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs font-bold animate-pop ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
+    }
+
+    function openStudentModal() {
+      const sel = document.getElementById('select-roster-student');
+      const inp = document.getElementById('input-custom-student');
+      if (sel) {
+        sel.innerHTML = STUDENT_ROSTER.map(n =>
+          `<option value="${escapeHtml(n)}" ${state.studentName === n ? 'selected' : ''}>${escapeHtml(n)}</option>`
+        ).join('');
+      }
+      if (inp) inp.value = STUDENT_ROSTER.includes(state.studentName) ? '' : state.studentName;
+      const m = document.getElementById('student-modal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeStudentModal() {
+      const m = document.getElementById('student-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function applyStudentSelection() {
+      const custom = ((document.getElementById('input-custom-student') || {}).value || '').trim();
+      const chosen = (document.getElementById('select-roster-student') || {}).value || STUDENT_ROSTER[0];
+      state.studentName = custom || chosen;
+      saveLabState();
+      updateHeaderStats();
+      closeStudentModal();
+      showToast(`Identitas praktikan: ${state.studentName}`, 'success');
+    }
+
+    function openConceptModal() {
+      const m = document.getElementById('concept-modal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeConceptModal() {
+      const m = document.getElementById('concept-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function openClearLogsConfirm() {
+      const m = document.getElementById('confirm-clear-modal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeClearLogsConfirm() {
+      const m = document.getElementById('confirm-clear-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function confirmClearLogs() {
+      state.logs = [];
+      saveLabState();
+      renderJournalSection();
+      updateHeaderStats();
+      closeClearLogsConfirm();
+      showToast('Semua catatan jurnal telah dihapus.', 'info');
+    }
+
+    function scrollToJournal() {
+      const el = document.getElementById('journal-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================================
+    // 5. PERHITUNGAN FISIKA OPTIK & VERIFIKASI MISI OTOMATIS
+    // =========================================================================
+    function computeSnellPhysics() {
+      const m1 = MEDIA_CATALOG[state.snell.med1] || MEDIA_CATALOG.udara;
+      const m2 = MEDIA_CATALOG[state.snell.med2] || MEDIA_CATALOG.air;
+      const iDeg = Number(state.snell.angle);
+      const iRad = (iDeg * Math.PI) / 180;
+      const sinR = (m1.n / m2.n) * Math.sin(iRad);
+      const isTIR = sinR >= 1.0;
+      const rRad = isTIR ? iRad : Math.asin(Math.max(-1, Math.min(1, sinR)));
+      const rDeg = (rRad * 180) / Math.PI;
+      const critDeg = m1.n > m2.n ? (Math.asin(m2.n / m1.n) * 180) / Math.PI : null;
+      const relation = isTIR
+        ? 'Pemantulan Sempurna'
+        : m1.n === m2.n
+          ? 'Lurus (Kerapatan Sama)'
+          : m1.n < m2.n
+            ? 'Mendekati Garis Normal'
+            : 'Menjauhi Garis Normal';
+      return { m1, m2, iDeg, iRad, rDeg, rRad, isTIR, critDeg, relation };
+    }
+
+    function checkMissionsLive() {
+      const done = state.completedMissions;
+      let newlyCompleted = [];
+
+      function grant(id) {
+        if (!done.includes(id)) {
+          const m = LAB_MISSIONS.find(x => x.id === id);
+          if (m) {
+            done.push(id);
+            state.xp += m.xp;
+            newlyCompleted.push(m);
+          }
+        }
+      }
+
+      if (state.activeLab === 'snellius') {
+        const phy = computeSnellPhysics();
+        if (state.snell.med1 === 'udara' && state.snell.med2 === 'air' && phy.iDeg >= 42 && phy.iDeg <= 48) {
+          grant('m_snell_in');
+        }
+        if (phy.isTIR) {
+          grant('m_snell_tir');
+        }
+      } else if (state.activeLab === 'dispersi') {
+        if (state.disp.scene === 'prisma' && state.disp.flashlightOn && state.disp.showLabels) {
+          grant('m_disp_prisma');
+        }
+        if (state.disp.scene === 'gelas_cermin' && state.disp.flashlightOn && state.disp.mirrorAngle >= 35 && state.disp.mirrorAngle <= 55) {
+          grant('m_disp_gelas');
+        }
+      } else if (state.activeLab === 'bayangan') {
+        if (state.bay.scene === 'matahari' && state.bay.objType === 'gelap' && Math.abs(state.bay.hour - 12) <= 0.4) {
+          grant('m_bay_siang');
+        }
+        if (state.bay.scene === 'silinder' && state.bay.cylinderOrient === 'alas') {
+          grant('m_bay_silinder');
+        }
+      } else if (state.activeLab === 'pantul') {
+        if (state.pan.surface === 'cermin' && state.pan.showProtractor && Math.abs(state.pan.angle - 30) <= 3) {
+          grant('m_pan_teratur');
+        }
+        if (state.pan.surface === 'air' && state.pan.waveHeight >= 60) {
+          grant('m_pan_baur');
+        }
+      } else if (state.activeLab === 'lurus') {
+        if (Math.abs(state.lur.cardOffset) <= 4) {
+          grant('m_lur_sejajar');
+        }
+        if (Math.abs(state.lur.cardOffset) >= 40) {
+          grant('m_lur_halang');
+        }
+      }
+
+      if (newlyCompleted.length > 0) {
+        saveLabState();
+        playMissionChime();
+        newlyCompleted.forEach(m => {
+          showToast(`🏆 Misi Tercapai: ${m.title} (+${m.xp} XP)`, 'success');
+        });
+        updateHeaderStats();
+        renderMissionsPanel();
+      }
+    }
+
+    // =========================================================================
+    // 6. KONTROL INTERAKSI & RENDERING PANEL KONTROL
+    // =========================================================================
+    function switchLab(labId) {
+      state.activeLab = labId;
+      saveLabState();
+      playTone(440, 0.06);
+      renderNavBar();
+      renderStageHeader();
+      renderControlsPanel();
+      renderMissionsPanel();
+      updateTelemetryBar();
+      checkMissionsLive();
+    }
+
+    function togglePlayPause() {
+      state.isPlaying = !state.isPlaying;
+      const btn = document.getElementById('btn-play-pause');
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${state.isPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i><span id="lbl-play-pause">${state.isPlaying ? 'Jeda' : 'Putar'}</span>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }
+
+    function resetCurrentLab() {
+      const def = createDefaultLabState();
+      if (state.activeLab === 'snellius') state.snell = def.snell;
+      if (state.activeLab === 'dispersi') state.disp = def.disp;
+      if (state.activeLab === 'bayangan') state.bay = def.bay;
+      if (state.activeLab === 'pantul') state.pan = def.pan;
+      if (state.activeLab === 'lurus') state.lur = def.lur;
+      saveLabState();
+      playTone(360, 0.08);
+      renderControlsPanel();
+      updateTelemetryBar();
+      showToast('Parameter lab dikembalikan ke pengaturan awal.', 'info');
+    }
+
+    function setLabParam(group, key, value, rerenderControls = false) {
+      state[group][key] = value;
+      saveLabState();
+      if (rerenderControls) renderControlsPanel();
+      updateTelemetryBar();
+      checkMissionsLive();
+    }
+
+    function applySnellPreset(preset) {
+      if (preset === 'a') {
+        state.snell.med1 = 'udara';
+        state.snell.med2 = 'air';
+        state.snell.angle = 45;
+      } else if (preset === 'b') {
+        state.snell.med1 = 'air';
+        state.snell.med2 = 'udara';
+        state.snell.angle = 32;
+      } else if (preset === 'tir') {
+        state.snell.med1 = 'air';
+        state.snell.med2 = 'udara';
+        state.snell.angle = 58;
+      }
+      saveLabState();
+      renderControlsPanel();
+      updateTelemetryBar();
+      checkMissionsLive();
+    }
+
+    function renderNavBar() {
+      const nav = document.getElementById('lab-nav-bar');
+      if (!nav) return;
+      nav.innerHTML = LAB_MODULES.map(m => {
+        const active = state.activeLab === m.id;
+        const labMs = LAB_MISSIONS.filter(x => x.lab === m.id);
+        const doneCount = labMs.filter(x => state.completedMissions.includes(x.id)).length;
+        return `
+          <button onclick="switchLab('${m.id}')"
+            class="shrink-0 min-h-[40px] px-3.5 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-2 transition ${
+              active
+                ? 'gradient-hero text-white shadow-md shadow-indigo-500/20'
+                : 'bg-slate-100/90 text-slate-700 hover:bg-indigo-50 hover:text-[#6344F5]'
+            }">
+            <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+            <span>${escapeHtml(m.shortName)}</span>
+            ${doneCount === labMs.length ? `<span class="text-[10px]">✓</span>` : ''}
+          </button>
+        `;
+      }).join('');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderStageHeader() {
+      const m = LAB_MODULES.find(x => x.id === state.activeLab) || LAB_MODULES[0];
+      const b = document.getElementById('lab-stage-badge');
+      const t = document.getElementById('lab-stage-title');
+      const h = document.getElementById('lab-stage-hint');
+      if (b) b.textContent = m.badge;
+      if (t) t.textContent = m.title;
+      if (h) h.textContent = m.hint;
+    }
+
+    function renderControlsPanel() {
+      const el = document.getElementById('lab-controls-panel');
+      if (!el) return;
+
+      if (state.activeLab === 'snellius') {
+        const s = state.snell;
+        el.innerHTML = `
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-extrabold text-slate-500 uppercase">Preset Cepat Buku Bab 4</p>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="applySnellPreset('a')" class="min-h-[38px] px-2 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-extrabold border border-sky-200">Udara → Air</button>
+              <button onclick="applySnellPreset('b')" class="min-h-[38px] px-2 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-extrabold border border-indigo-200">Air → Udara</button>
+              <button onclick="applySnellPreset('tir')" class="min-h-[38px] px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold border border-rose-200">Pantul Total</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Medium 1 (Atas)</label>
+              <select onchange="setLabParam('snell','med1',this.value,true)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                ${Object.entries(MEDIA_CATALOG).map(([k, v]) => `<option value="${k}" ${s.med1 === k ? 'selected' : ''}>${v.name} (n=${v.n.toFixed(2)})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Medium 2 (Bawah)</label>
+              <select onchange="setLabParam('snell','med2',this.value,true)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                ${Object.entries(MEDIA_CATALOG).map(([k, v]) => `<option value="${k}" ${s.med2 === k ? 'selected' : ''}>${v.name} (n=${v.n.toFixed(2)})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-extrabold text-slate-800">
+              <span>🔦 Sudut Datang (θᵢ)</span>
+              <span id="val-snell-angle" class="text-[#6344F5]">${s.angle}°</span>
+            </div>
+            <input id="rng-snell-angle" type="range" min="0" max="82" value="${s.angle}"
+              oninput="document.getElementById('val-snell-angle').textContent=this.value+'°'; setLabParam('snell','angle',Number(this.value))" class="w-full" />
+            <div class="flex justify-between text-[10px] font-bold text-slate-400"><span>Tegak (0°)</span><span>45°</span><span>Miring (82°)</span></div>
+          </div>
+
+          <div class="space-y-2 pt-1 border-t border-slate-100">
+            <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
+              <span>📐 Tampilkan Busur Derajat</span>
+              <input type="checkbox" ${s.showProtractor ? 'checked' : ''} onchange="setLabParam('snell','showProtractor',this.checked)" class="w-4 h-4 accent-[#6344F5]" />
+            </label>
+            <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
+              <span>┄ Garis Lurus Tanpa Pembiasan</span>
+              <input type="checkbox" ${s.showStraightLine ? 'checked' : ''} onchange="setLabParam('snell','showStraightLine',this.checked)" class="w-4 h-4 accent-[#6344F5]" />
+            </label>
+            <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
+              <span>🥤 Ilustrasi Sedotan Tampak Patah</span>
+              <input type="checkbox" ${s.showStraw ? 'checked' : ''} onchange="setLabParam('snell','showStraw',this.checked)" class="w-4 h-4 accent-[#6344F5]" />
+            </label>
+          </div>
+        `;
+      } else if (state.activeLab === 'dispersi') {
+        const d = state.disp;
+        el.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setLabParam('disp','scene','prisma',true)" class="min-h-[42px] px-2.5 py-2 rounded-2xl text-xs font-extrabold border ${d.scene === 'prisma' ? 'gradient-hero text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200'}">🔺 Prisma Kaca</button>
+            <button onclick="setLabParam('disp','scene','gelas_cermin',true)" class="min-h-[42px] px-2.5 py-2 rounded-2xl text-xs font-extrabold border ${d.scene === 'gelas_cermin' ? 'gradient-hero text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200'}">🥛 Gelas & Cermin</button>
+          </div>
+
+          <button onclick="setLabParam('disp','flashlightOn',!state.disp.flashlightOn,true)" class="w-full min-h-[42px] rounded-2xl text-xs font-extrabold ${d.flashlightOn ? 'bg-amber-400 text-slate-900' : 'bg-slate-200 text-slate-600'}">
+            ${d.flashlightOn ? '🔦 Senter: MENYALA (Klik Matikan)' : '🔦 Senter: MATI (Klik Nyalakan)'}
+          </button>
+
+          ${d.scene === 'prisma' ? `
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-extrabold text-slate-800">
+                <span>🎯 Sudut Sinar Putih</span>
+                <span id="val-disp-angle" class="text-[#6344F5]">${d.angle}°</span>
+              </div>
+              <input type="range" min="15" max="65" value="${d.angle}"
+                oninput="document.getElementById('val-disp-angle').textContent=this.value+'°'; setLabParam('disp','angle',Number(this.value))" class="w-full" />
+            </div>
+          ` : `
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-extrabold text-slate-800">
+                <span>🪞 Kemiringan Cermin di Gelas</span>
+                <span id="val-mirror-angle" class="text-[#6344F5]">${d.mirrorAngle}°</span>
+              </div>
+              <input type="range" min="15" max="75" value="${d.mirrorAngle}"
+                oninput="document.getElementById('val-mirror-angle').textContent=this.value+'°'; setLabParam('disp','mirrorAngle',Number(this.value))" class="w-full" />
+              <p class="text-[11px] text-slate-500">Sesuai eksperimen <strong>Ayo Cari Tahu (Hal. 10)</strong>: geser sudut cermin ke sekitar 35°–55° di ruang gelap!</p>
+            </div>
+          `}
+
+          <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer pt-1 border-t border-slate-100">
+            <span>🏷️ Tampilkan Label 6 Warna Pelangi</span>
+            <input type="checkbox" ${d.showLabels ? 'checked' : ''} onchange="setLabParam('disp','showLabels',this.checked)" class="w-4 h-4 accent-[#6344F5]" />
+          </label>
+        `;
+      } else if (state.activeLab === 'bayangan') {
+        const b = state.bay;
+        el.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setLabParam('bay','scene','matahari',true)" class="min-h-[42px] px-2.5 py-2 rounded-2xl text-xs font-extrabold border ${b.scene === 'matahari' ? 'gradient-hero text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200'}">☀️ Pagi–Siang–Sore</button>
+            <button onclick="setLabParam('bay','scene','silinder',true)" class="min-h-[42px] px-2.5 py-2 rounded-2xl text-xs font-extrabold border ${b.scene === 'silinder' ? 'gradient-hero text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200'}">🛢️ Silinder (Hal. 12)</button>
+          </div>
+
+          ${b.scene === 'matahari' ? `
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-extrabold text-slate-800">
+                <span>🕒 Waktu Matahari</span>
+                <span id="val-bay-hour" class="text-[#6344F5]">${formatHour(b.hour)}</span>
+              </div>
+              <input id="rng-bay-hour" type="range" min="6" max="17.5" step="0.25" value="${b.hour}"
+                oninput="document.getElementById('val-bay-hour').textContent=formatHour(Number(this.value)); setLabParam('bay','hour',Number(this.value))" class="w-full" />
+              <div class="flex justify-between text-[10px] font-bold text-slate-400"><span>Pagi 06:00</span><span>Siang 12:00</span><span>Sore 17:30</span></div>
+            </div>
+
+            <button onclick="setLabParam('bay','autoCycle',!state.bay.autoCycle,true)" class="w-full min-h-[38px] rounded-xl text-xs font-extrabold ${b.autoCycle ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-700'}">
+              ${b.autoCycle ? '⏸ Hentikan Gerak Matahari Otomatis' : '▶️ Putar Gerak Matahari Pagi → Sore'}
+            </button>
+
+            <div class="space-y-1.5 pt-1 border-t border-slate-100">
+              <p class="text-xs font-extrabold text-slate-800">🧱 Klasifikasi Benda Penghalang</p>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[['gelap','Gelap'],['buram','Buram'],['bening','Bening']].map(([k, lbl]) => `
+                  <button onclick="setLabParam('bay','objType','${k}',true)" class="min-h-[38px] rounded-xl text-xs font-extrabold border ${b.objType === k ? 'gradient-hero text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200'}">${lbl}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${b.objType === 'buram' ? `
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-xs font-bold text-slate-700">Warna Plastik Buram:</span>
+                <div class="flex gap-1.5">
+                  ${['#F59E0B', '#EC4899', '#10B981', '#3B82F6'].map(c => `
+                    <button onclick="setLabParam('bay','buramColor','${c}',true)" class="w-7 h-7 rounded-full border-2 ${b.buramColor === c ? 'border-slate-900 scale-110' : 'border-white shadow'}" style="background:${c}"></button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          ` : `
+            <div class="space-y-2">
+              <p class="text-xs font-extrabold text-slate-800">🔄 Orientasi Tabung Silinder</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="setLabParam('bay','cylinderOrient','samping',true)" class="min-h-[42px] px-2 py-2 rounded-xl text-xs font-extrabold border ${b.cylinderOrient === 'samping' ? 'gradient-hero text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200'}">Berdiri (Samping)</button>
+                <button onclick="setLabParam('bay','cylinderOrient','alas',true)" class="min-h-[42px] px-2 py-2 rounded-xl text-xs font-extrabold border ${b.cylinderOrient === 'alas' ? 'gradient-hero text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200'}">Rebahan (Alas)</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-extrabold text-slate-800">
+                <span>🔦 Jarak Senter ke Silinder</span>
+                <span id="val-lamp-dist" class="text-[#6344F5]">${b.lampDistance} cm</span>
+              </div>
+              <input type="range" min="25" max="85" value="${b.lampDistance}"
+                oninput="document.getElementById('val-lamp-dist').textContent=this.value+' cm'; setLabParam('bay','lampDistance',Number(this.value))" class="w-full" />
+              <p class="text-[11px] text-slate-500">Semakin dekat senter ke benda, bayangan di layar makin besar!</p>
+            </div>
+          `}
+        `;
+      } else if (state.activeLab === 'pantul') {
+        const p = state.pan;
+        el.innerHTML = `
+          <div class="space-y-1.5">
+            <p class="text-xs font-extrabold text-slate-800">🪞 Jenis Permukaan Pemantul</p>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${[['cermin','Cermin Rata'],['air','Air Ombak'],['kasar','Kertas Kasar']].map(([k, lbl]) => `
+                <button onclick="setLabParam('pan','surface','${k}',true)" class="min-h-[40px] px-1.5 py-1.5 rounded-xl text-[11px] font-extrabold border ${p.surface === k ? 'gradient-hero text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200'}">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-extrabold text-slate-800">
+              <span>🔦 Sudut Datang (θᵢ)</span>
+              <span id="val-pan-angle" class="text-[#6344F5]">${p.angle}°</span>
+            </div>
+            <input type="range" min="10" max="75" value="${p.angle}"
+              oninput="document.getElementById('val-pan-angle').textContent=this.value+'°'; setLabParam('pan','angle',Number(this.value))" class="w-full" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setLabParam('pan','rayCount',1,true)" class="min-h-[38px] rounded-xl text-xs font-extrabold border ${p.rayCount === 1 ? 'bg-indigo-100 text-[#6344F5] border-indigo-300' : 'bg-slate-50 text-slate-600 border-slate-200'}">1 Sinar (Detail)</button>
+            <button onclick="setLabParam('pan','rayCount',5,true)" class="min-h-[38px] rounded-xl text-xs font-extrabold border ${p.rayCount === 5 ? 'bg-indigo-100 text-[#6344F5] border-indigo-300' : 'bg-slate-50 text-slate-600 border-slate-200'}">5 Sinar Sejajar</button>
+          </div>
+
+          ${p.surface !== 'cermin' ? `
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-extrabold text-slate-800">
+                <span>🌊 Kekasaran / Tinggi Ombak</span>
+                <span id="val-wave-h" class="text-[#6344F5]">${p.waveHeight}%</span>
+              </div>
+              <input type="range" min="15" max="100" value="${p.waveHeight}"
+                oninput="document.getElementById('val-wave-h').textContent=this.value+'%'; setLabParam('pan','waveHeight',Number(this.value))" class="w-full" />
+            </div>
+          ` : ''}
+
+          <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer pt-1 border-t border-slate-100">
+            <span>📐 Tampilkan Busur & Garis Normal</span>
+            <input type="checkbox" ${p.showProtractor ? 'checked' : ''} onchange="setLabParam('pan','showProtractor',this.checked)" class="w-4 h-4 accent-[#6344F5]" />
+          </label>
+        `;
+      } else {
+        const l = state.lur;
+        el.innerHTML = `
+          <div class="space-y-1.5">
+            <p class="text-xs font-extrabold text-slate-800">💡 Sumber Cahaya</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setLabParam('lur','sourceType','lilin',true)" class="min-h-[40px] rounded-xl text-xs font-extrabold border ${l.sourceType === 'lilin' ? 'gradient-hero text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200'}">🕯️ Lilin Menyala</button>
+              <button onclick="setLabParam('lur','sourceType','senter',true)" class="min-h-[40px] rounded-xl text-xs font-extrabold border ${l.sourceType === 'senter' ? 'gradient-hero text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200'}">🔦 Senter Laser</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-extrabold text-slate-800">
+              <span>↕️ Posisi Karton Tengah (Karton 2)</span>
+              <span id="val-card-off" class="text-[#6344F5]">${l.cardOffset} mm</span>
+            </div>
+            <input id="rng-card-off" type="range" min="-65" max="65" value="${l.cardOffset}"
+              oninput="document.getElementById('val-card-off').textContent=this.value+' mm'; setLabParam('lur','cardOffset',Number(this.value))" class="w-full" />
+            <div class="flex justify-between text-[10px] font-bold text-slate-400"><span>Atas (-65)</span><span class="text-emerald-600">Sejajar (0)</span><span>Bawah (+65)</span></div>
+          </div>
+
+          <button onclick="setLabParam('lur','cardOffset',0,true)" class="w-full min-h-[38px] rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold border border-emerald-200">
+            🎯 Luruskan Ketiga Lubang (0 mm)
+          </button>
+        `;
+      }
+    }
+
+    function renderMissionsPanel() {
+      const listEl = document.getElementById('lab-missions-list');
+      const badgeEl = document.getElementById('lab-mission-badge');
+      const labMs = LAB_MISSIONS.filter(m => m.lab === state.activeLab);
+      const doneCnt = labMs.filter(m => state.completedMissions.includes(m.id)).length;
+      if (badgeEl) badgeEl.textContent = `${doneCnt}/${labMs.length}`;
+      if (!listEl) return;
+
+      listEl.innerHTML = labMs.map(m => {
+        const isDone = state.completedMissions.includes(m.id);
+        return `
+          <div class="p-3 rounded-2xl border transition ${isDone ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-slate-200/80'}">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-xs font-black ${isDone ? 'text-emerald-800 line-through' : 'text-slate-900'}">${isDone ? '✅ ' : '⬜ '}${escapeHtml(m.title)}</p>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-black ${isDone ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-100 text-amber-800'}">+${m.xp} XP</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">${escapeHtml(m.desc)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatHour(h) {
+      const hh = Math.floor(h);
+      const mm = Math.round((h - hh) * 60);
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
+    function updateTelemetryBar() {
+      const bar = document.getElementById('live-telemetry-bar');
+      if (!bar) return;
+
+      if (state.activeLab === 'snellius') {
+        const p = computeSnellPhysics();
+        bar.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-white border border-slate-200"><p class="text-[10px] font-bold text-slate-500">Sudut Datang (θᵢ)</p><p class="text-sm font-black text-amber-600">${p.iDeg.toFixed(0)}°</p></div>
+            <div class="p-2 rounded-xl bg-white border border-slate-200"><p class="text-[10px] font-bold text-slate-500">${p.isTIR ? 'Sudut Pantul' : 'Sudut Bias (θᵣ)'}</p><p class="text-sm font-black ${p.isTIR ? 'text-rose-600' : 'text-[#6344F5]'}">${p.rDeg.toFixed(1)}°</p></div>
+            <div class="p-2 rounded-xl bg-white border border-slate-200"><p class="text-[10px] font-bold text-slate-500">Indeks Bias</p><p class="text-xs font-black text-slate-800 mt-0.5">${p.m1.n.toFixed(2)} → ${p.m2.n.toFixed(2)}</p></div>
+            <div class="p-2 rounded-xl bg-white border border-slate-200"><p class="text-[10px] font-bold text-slate-500">Arah Sinar</p><p class="text-[11px] font-black ${p.isTIR ? 'text-rose-600' : 'text-emerald-700'} mt-0.5">${p.relation}</p></div>
+          </div>
+          <p class="text-[11px] text-slate-600">
+            <strong>Hukum Snellius (n₁·sin θᵢ = n₂·sin θᵣ):</strong>
+            ${p.isTIR
+              ? `Sudut datang (${p.iDeg}°) melampaui sudut kritis (${p.critDeg.toFixed(1)}°), sehingga terjadi <strong>Pemantulan Sempurna</strong> kembali ke ${p.m1.name}!`
+              : p.m1.n < p.m2.n
+                ? `Cahaya melambat saat memasuki ${p.m2.name} yang lebih rapat, sehingga membelok <strong>mendekati garis normal</strong>.`
+                : p.m1.n > p.m2.n
+                  ? `Cahaya bergerak lebih cepat saat memasuki ${p.m2.name} yang lebih renggang, sehingga membelok <strong>menjauhi garis normal</strong> (sudut kritis: ${p.critDeg.toFixed(1)}°).`
+                  : `Kedua medium memiliki kerapatan sama sehingga cahaya merambat lurus tanpa pembelokan.`
+            }
+          </p>
+        `;
+      } else if (state.activeLab === 'dispersi') {
+        const d = state.disp;
+        const okRainbow = d.flashlightOn && (d.scene === 'prisma' || (d.mirrorAngle >= 32 && d.mirrorAngle <= 58));
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-slate-800">${d.scene === 'prisma' ? '🔺 Dispersi Prisma Kaca Segitiga' : '🥛 Eksperimen Ayo Cari Tahu (Gelas Air + Cermin)'}</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-black ${okRainbow ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+              ${okRainbow ? '🌈 Spektrum 6 Warna Terbentuk!' : d.flashlightOn ? '🔍 Sesuaikan Sudut Cermin (35°–55°)' : 'Senter Mati'}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-600">Urutan warna pelangi dari pembelokan terkecil ke terbesar: <strong>Merah → Jingga → Kuning → Hijau → Biru → Ungu</strong>.</p>
+        `;
+      } else if (state.activeLab === 'bayangan') {
+        const b = state.bay;
+        if (b.scene === 'matahari') {
+          const fase = b.hour < 10 ? 'Pagi' : b.hour <= 14 ? 'Siang' : 'Sore';
+          const elev = Math.round(Math.sin(((b.hour - 6) / 11.5) * Math.PI) * 90);
+          const estCm = b.objType === 'bening' ? 0 : Math.round(Math.abs(12 - b.hour) * 38 + 20);
+          bar.innerHTML = `
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2 rounded-xl bg-white border border-slate-200"><p class="text-[10px] font-bold text-slate-500">Waktu / Fase</p><p class="text-xs font-black text-amber-700">${formatHour(b.hour)} (${fase})</p></div>
+              <div class="p-2 rounded-xl bg-white border border-slate-200"><p class="text-[10px] font-bold text-slate-500">Tinggi Matahari</p><p class="text-xs font-black text-sky-700">${elev}°</p></div>
+              <div class="p-2 rounded-xl bg-white border border-slate-200"><p class="text-[10px] font-bold text-slate-500">Panjang Bayangan</p><p class="text-xs font-black text-slate-900">${b.objType === 'bening' ? '0 cm (Tembus)' : estCm + ' cm'}</p></div>
+            </div>
+            <p class="text-[11px] text-slate-600">Benda <strong>${b.objType === 'gelap' ? 'Gelap' : b.objType === 'buram' ? 'Buram' : 'Bening'}</strong>: ${b.objType === 'bening' ? 'meneruskan semua cahaya sehingga tidak terbentuk bayangan gelap.' : b.objType === 'buram' ? 'hanya meneruskan sebagian cahaya → bayangan redup/berwarna.' : 'menghalangi cahaya sepenuhnya → bayangan hitam tegas.'}</p>
+          `;
+        } else {
+          const bentuk = b.cylinderOrient === 'alas' ? 'Lingkaran (Bulat)' : 'Persegi Panjang';
+          const skala = Math.round((115 - b.lampDistance) * 1.4);
+          bar.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-extrabold text-slate-800">🛢️ Benda Asli: <strong>Tabung Silinder 3D</strong></span>
+              <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-[#6344F5] font-black">Bentuk Bayangan: ${bentuk} (Skala ${skala}%)</span>
+            </div>
+            <p class="text-[11px] text-slate-600">Membuktikan Buku Bab 4 (Hal. 12–13): <strong>bayangan tidak selalu sama dengan bentuk asli benda</strong>—bergantung pada arah datangnya cahaya dan jarak sumber cahaya!</p>
+          `;
+        }
+      } else if (state.activeLab === 'pantul') {
+        const p = state.pan;
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-slate-800">🪞 ${p.surface === 'cermin' ? 'Pemantulan Teratur (Cermin Datar)' : 'Pemantulan Tidak Teratur / Baur'}</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-black ${p.surface === 'cermin' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${p.surface === 'cermin' ? `θᵢ = ${p.angle}°  |  θᵣ = ${p.angle}°` : 'Sinar Pantul Menyebar Acak'}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-600">${p.surface === 'cermin' ? 'Permukaan rata memantulkan sinar sejajar ke arah yang sama sehingga menghasilkan bayangan wajah yang tajam.' : 'Permukaan tidak rata memantulkan sinar ke berbagai arah berbeda sehingga bayangan tidak jelas.'}</p>
+        `;
+      } else {
+        const aligned = Math.abs(state.lur.cardOffset) <= 4;
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-slate-800">🕯️ Pergeseran Karton 2: <strong>${state.lur.cardOffset} mm</strong></span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-black ${aligned ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+              ${aligned ? '✅ Cahaya Tembus Lurus ke Mata!' : '⛔ Cahaya Terhalang Karton 2'}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-600">${aligned ? 'Ketiga lubang berada pada satu garis lurus, membuktikan sifat pertama: cahaya selalu merambat lurus.' : 'Karena cahaya merambat lurus dan tidak dapat membelok melewati karton gelap, berkas cahaya berhenti di Karton 2.'}</p>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 7. JURNAL PENGAMATAN, NOTEBOOK DISCOVERY LEARNING, & EKSPOR CSV
+    // =========================================================================
+    function recordObservationSnapshot() {
+      const mod = LAB_MODULES.find(m => m.id === state.activeLab);
+      const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      let params = '';
+      let result = '';
+
+      if (state.activeLab === 'snellius') {
+        const p = computeSnellPhysics();
+        params = `${p.m1.name} (n=${p.m1.n}) → ${p.m2.name} (n=${p.m2.n}), θᵢ=${p.iDeg}°`;
+        result = p.isTIR ? `Pemantulan sempurna (θ > sudut kritis ${p.critDeg.toFixed(1)}°)` : `θᵣ=${p.rDeg.toFixed(1)}° (${p.relation})`;
+      } else if (state.activeLab === 'dispersi') {
+        const d = state.disp;
+        params = d.scene === 'prisma' ? `Prisma Kaca, sudut sinar ${d.angle}°` : `Gelas Air + Cermin sudut ${d.mirrorAngle}°`;
+        result = d.flashlightOn ? 'Cahaya putih terurai menjadi 6 warna pelangi (Me-Ji-Ku-Hi-Bi-U)' : 'Senter mati (tidak ada spektrum)';
+      } else if (state.activeLab === 'bayangan') {
+        const b = state.bay;
+        if (b.scene === 'matahari') {
+          params = `Pukul ${formatHour(b.hour)}, Benda ${b.objType}`;
+          result = b.objType === 'bening' ? 'Cahaya menembus, tanpa bayangan' : (Math.abs(b.hour - 12) <= 1 ? 'Bayangan pendek di bawah benda' : 'Bayangan memanjang berlawanan arah matahari');
+        } else {
+          params = `Silinder orientasi ${b.cylinderOrient}, jarak senter ${b.lampDistance} cm`;
+          result = `Bayangan di layar berbentuk ${b.cylinderOrient === 'alas' ? 'Lingkaran (Bulat)' : 'Persegi Panjang'}`;
+        }
+      } else if (state.activeLab === 'pantul') {
+        const p = state.pan;
+        params = `Permukaan ${p.surface}, θᵢ=${p.angle}°`;
+        result = p.surface === 'cermin' ? `Pemantulan teratur (θᵣ=${p.angle}°, bayangan jelas)` : `Pemantulan tidak teratur/baur (ombak/kasar ${p.waveHeight}%)`;
+      } else {
+        const aligned = Math.abs(state.lur.cardOffset) <= 4;
+        params = `3 Karton Berlubang, posisi Karton 2 = ${state.lur.cardOffset} mm`;
+        result = aligned ? 'Lubang sejajar → cahaya merambat lurus menembus ke mata' : 'Lubang tak sejajar → cahaya terhalang karton gelap';
+      }
+
+      state.logs.unshift({
+        id: 'log-' + Date.now(),
+        time,
+        lab: mod ? mod.shortName : state.activeLab,
+        params,
+        result
+      });
+      state.xp += 15;
+      saveLabState();
+      playTone(620, 0.1, 'triangle', 0.08);
+      updateHeaderStats();
+      renderJournalSection();
+      showToast('Data pengamatan tersimpan di Jurnal Lab (+15 XP)!', 'success');
+    }
+
+    function deleteLogItem(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      saveLabState();
+      updateHeaderStats();
+      renderJournalSection();
+    }
+
+    function saveNotebookField(field, val) {
+      state.notebook[field] = val;
+      saveLabState();
+    }
+
+    function renderJournalSection() {
+      const container = document.getElementById('journal-logs-container');
+      const cntEl = document.getElementById('tbl-log-count');
+      const clrBtn = document.getElementById('btn-clear-logs');
+      if (cntEl) cntEl.textContent = state.logs.length;
+      if (clrBtn) clrBtn.classList.toggle('hidden', state.logs.length === 0);
+
+      // Isi notebook fields sekali/sinkron
+      const hEl = document.getElementById('inp-hypothesis');
+      const vEl = document.getElementById('inp-verification');
+      const cEl = document.getElementById('inp-conclusion');
+      if (hEl && hEl.value !== state.notebook.hypothesis) hEl.value = state.notebook.hypothesis || '';
+      if (vEl && vEl.value !== state.notebook.verification) vEl.value = state.notebook.verification || '';
+      if (cEl && cEl.value !== state.notebook.conclusion) cEl.value = state.notebook.conclusion || '';
+
+      if (!container) return;
+      if (state.logs.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl border-2 border-dashed border-slate-200 text-center text-xs text-slate-400 font-semibold">
+            Belum ada data rekaman praktikum. Coba ubah alat di atas lalu klik <strong>"Catat Pengamatan (+15 XP)"</strong>!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="w-full text-left text-xs min-w-[560px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-2 pr-3">Waktu</th>
+              <th class="py-2 pr-3">Simulasi Lab</th>
+              <th class="py-2 pr-3">Parameter Uji</th>
+              <th class="py-2 pr-3">Hasil Pengamatan</th>
+              <th class="py-2 text-right no-print">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${state.logs.map(l => `
+              <tr>
+                <td class="py-2.5 pr-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(l.time)}</td>
+                <td class="py-2.5 pr-3 font-extrabold text-[#6344F5] whitespace-nowrap">${escapeHtml(l.lab)}</td>
+                <td class="py-2.5 pr-3 font-semibold text-slate-700">${escapeHtml(l.params)}</td>
+                <td class="py-2.5 pr-3 text-slate-800">${escapeHtml(l.result)}</td>
+                <td class="py-2.5 text-right no-print">
+                  <button onclick="deleteLogItem('${l.id}')" class="text-[11px] font-bold text-rose-500 hover:text-rose-700">Hapus</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function exportJournalCsv() {
+      if (state.logs.length === 0) {
+        showToast('Catat minimal 1 pengamatan dulu sebelum ekspor CSV.', 'warning');
+        return;
+      }
+      const rows = [
+        ['Praktikan', 'Waktu', 'Modul Lab', 'Parameter Uji', 'Hasil Pengamatan']
+      ];
+      state.logs.forEach(l => {
+        rows.push([
+          `"${state.studentName.replace(/"/g, '""')}"`,
+          l.time,
+          `"${l.lab}"`,
+          `"${l.params.replace(/"/g, '""')}"`,
+          `"${l.result.replace(/"/g, '""')}"`
+        ]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jurnal-lab-cahaya-${state.studentName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+      showToast('Data jurnal berhasil diekspor ke CSV!', 'success');
+    }
+
+    function updateHeaderStats() {
+      const mText = `${state.completedMissions.length}/${LAB_MISSIONS.length}`;
+      const elMap = {
+        'hdr-student-name': state.studentName,
+        'jrn-student-name': state.studentName,
+        'hdr-xp': state.xp,
+        'hdr-missions': mText,
+        'mob-xp': `${state.xp} XP`,
+        'mob-missions': mText,
+        'hdr-log-count': state.logs.length
+      };
+      Object.entries(elMap).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
+      renderNavBar();
+    }
+
+    // =========================================================================
+    // 8. MESIN CANVAS HTML5 INTERAKTIF (5 SIMULASI + POINTER DRAG MOUSE/TOUCH)
+    // =========================================================================
+    const canvasState = {
+      canvas: null,
+      ctx: null,
+      w: 640,
+      h: 400,
+      tick: 0,
+      isDragging: false
+    };
+
+    function resizeLabCanvas() {
+      const canvas = document.getElementById('main-lab-canvas');
+      const wrap = document.getElementById('lab-canvas-wrap');
+      if (!canvas || !wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(280, Math.floor(rect.width));
+      const h = Math.max(290, Math.min(430, Math.floor(w * 0.56)));
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvasState.canvas = canvas;
+      canvasState.ctx = ctx;
+      canvasState.w = w;
+      canvasState.h = h;
+    }
+
+    function handleCanvasPointer(clientX, clientY) {
+      if (!canvasState.canvas) return;
+      const rect = canvasState.canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const w = canvasState.w;
+      const h = canvasState.h;
+
+      if (state.activeLab === 'snellius') {
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const dx = cx - x;
+        const dy = Math.max(10, cy - y);
+        if (dx > 0) {
+          const deg = Math.round((Math.atan2(dx, dy) * 180) / Math.PI);
+          const clamped = Math.max(0, Math.min(82, deg));
+          state.snell.angle = clamped;
+          const rng = document.getElementById('rng-snell-angle');
+          const lbl = document.getElementById('val-snell-angle');
+          if (rng) rng.value = clamped;
+          if (lbl) lbl.textContent = clamped + '°';
+          updateTelemetryBar();
+          checkMissionsLive();
+        }
+      } else if (state.activeLab === 'dispersi') {
+        if (state.disp.scene === 'prisma') {
+          const deg = Math.round(15 + ((h - y) / h) * 50);
+          state.disp.angle = Math.max(15, Math.min(65, deg));
+          const lbl = document.getElementById('val-disp-angle');
+          if (lbl) lbl.textContent = state.disp.angle + '°';
+        } else {
+          const deg = Math.round(15 + (x / w) * 60);
+          state.disp.mirrorAngle = Math.max(15, Math.min(75, deg));
+          const lbl = document.getElementById('val-mirror-angle');
+          if (lbl) lbl.textContent = state.disp.mirrorAngle + '°';
+        }
+        updateTelemetryBar();
+        checkMissionsLive();
+      } else if (state.activeLab === 'bayangan') {
+        if (state.bay.scene === 'matahari') {
+          // Timur di kanan (06:00), Barat di kiri (17:30)
+          const ratio = 1 - Math.max(0, Math.min(1, (x - w * 0.1) / (w * 0.8)));
+          const hr = Math.round((6 + ratio * 11.5) * 4) / 4;
+          state.bay.hour = Math.max(6, Math.min(17.5, hr));
+          state.bay.autoCycle = false;
+          const rng = document.getElementById('rng-bay-hour');
+          const lbl = document.getElementById('val-bay-hour');
+          if (rng) rng.value = state.bay.hour;
+          if (lbl) lbl.textContent = formatHour(state.bay.hour);
+          updateTelemetryBar();
+          checkMissionsLive();
+        } else {
+          const dist = Math.round(25 + (1 - Math.max(0, Math.min(1, x / (w * 0.45)))) * 60);
+          state.bay.lampDistance = Math.max(25, Math.min(85, dist));
+          const lbl = document.getElementById('val-lamp-dist');
+          if (lbl) lbl.textContent = state.bay.lampDistance + ' cm';
+          updateTelemetryBar();
+        }
+      } else if (state.activeLab === 'pantul') {
+        const cx = w * 0.5;
+        const surfY = h * 0.72;
+        const dx = Math.max(8, cx - x);
+        const dy = Math.max(10, surfY - y);
+        const deg = Math.round((Math.atan2(dx, dy) * 180) / Math.PI);
+        state.pan.angle = Math.max(10, Math.min(75, deg));
+        const lbl = document.getElementById('val-pan-angle');
+        if (lbl) lbl.textContent = state.pan.angle + '°';
+        updateTelemetryBar();
+        checkMissionsLive();
+      } else if (state.activeLab === 'lurus') {
+        const midY = h * 0.52;
+        const off = Math.round(Math.max(-65, Math.min(65, y - midY)));
+        state.lur.cardOffset = off;
+        const rng = document.getElementById('rng-card-off');
+        const lbl = document.getElementById('val-card-off');
+        if (rng) rng.value = off;
+        if (lbl) lbl.textContent = off + ' mm';
+        updateTelemetryBar();
+        checkMissionsLive();
+      }
+    }
+
+    function bindCanvasPointerEvents() {
+      const c = document.getElementById('main-lab-canvas');
+      if (!c) return;
+      c.addEventListener('pointerdown', e => {
+        canvasState.isDragging = true;
+        c.setPointerCapture(e.pointerId);
+        handleCanvasPointer(e.clientX, e.clientY);
+      });
+      c.addEventListener('pointermove', e => {
+        if (!canvasState.isDragging) return;
+        handleCanvasPointer(e.clientX, e.clientY);
+      });
+      c.addEventListener('pointerup', () => {
+        if (canvasState.isDragging) {
+          canvasState.isDragging = false;
+          saveLabState();
+        }
+      });
+      c.addEventListener('pointercancel', () => { canvasState.isDragging = false; });
+    }
+
+    // Helper menggambar partikel foton bergerak sepanjang garis sinar
+    function drawAnimatedPhotons(ctx, x1, y1, x2, y2, color, speedFactor, count = 5) {
+      const phase = (canvasState.tick * speedFactor) % 1;
+      for (let i = 0; i < count; i++) {
+        const t = (i / count + phase) % 1;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+    }
+
+    // Helper menggambar busur derajat optik
+    function drawProtractor(ctx, cx, cy, radius) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let deg = 0; deg < 360; deg += 15) {
+        const r = (deg * Math.PI) / 180;
+        const inner = deg % 30 === 0 ? radius - 9 : radius - 5;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(r) * inner, cy + Math.sin(r) * inner);
+        ctx.lineTo(cx + Math.cos(r) * radius, cy + Math.sin(r) * radius);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // RENDERER 1: PEMBIASAN CAHAYA & HUKUM SNELLIUS
+    // =========================================================================
+    function renderSnelliusLab(ctx, w, h) {
+      const p = computeSnellPhysics();
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      // Medium 1 (Atas) & Medium 2 (Bawah)
+      ctx.fillStyle = p.m1.topColor;
+      ctx.fillRect(0, 0, w, cy);
+      ctx.fillStyle = p.m2.botColor;
+      ctx.fillRect(0, cy, w, h - cy);
+
+      // Garis batas permukaan medium
+      ctx.strokeStyle = p.m2.accent;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, cy);
+      ctx.lineTo(w, cy);
+      ctx.stroke();
+
+      // Ilustrasi Sedotan Tampak Patah (Opsional)
+      if (state.snell.showStraw) {
+        ctx.save();
+        // Gelas bening di sisi kanan
+        const gx = w * 0.8;
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 2;
+        ctx.fillRect(gx - 38, cy - 36, 76, 118);
+        ctx.strokeRect(gx - 38, cy - 36, 76, 118);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.fillRect(gx - 36, cy, 72, 80);
+
+        // Bagian atas sedotan (di udara)
+        ctx.strokeStyle = '#EC4899';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(gx - 18, cy - 66);
+        ctx.lineTo(gx, cy);
+        ctx.stroke();
+
+        // Bagian bawah sedotan (tampak bergeser/patah karena refraksi)
+        ctx.strokeStyle = '#DB2777';
+        ctx.beginPath();
+        ctx.moveTo(gx + 8, cy + 4);
+        ctx.lineTo(gx + 18, cy + 74);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 10px Inter, sans-serif';
+        ctx.fillText('Sedotan Tampak Patah', gx - 50, cy + 98);
+        ctx.restore();
+      }
+
+      // Garis Normal vertikal putus-putus
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx, 16);
+      ctx.lineTo(cx, h - 16);
+      ctx.stroke();
+      ctx.restore();
+
+      if (state.snell.showProtractor) {
+        drawProtractor(ctx, cx, cy, Math.min(w, h) * 0.32);
+      }
+
+      const rayLen = Math.min(cx - 28, cy - 22);
+      const srcX = cx - Math.sin(p.iRad) * rayLen;
+      const srcY = cy - Math.cos(p.iRad) * rayLen;
+
+      // Sinar Datang
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(srcX, srcY);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+      drawAnimatedPhotons(ctx, srcX, srcY, cx, cy, '#FEF08A', 0.35 / p.m1.n, 4);
+
+      // Badan Senter/Laser di ujung sinar datang
+      ctx.save();
+      ctx.translate(srcX, srcY);
+      ctx.rotate(Math.atan2(cy - srcY, cx - srcX));
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(-26, -9, 26, 18);
+      ctx.fillStyle = '#FACC15';
+      ctx.fillRect(-3, -7, 5, 14);
+      ctx.restore();
+
+      // Garis lurus tanpa pembiasan (referensi)
+      if (state.snell.showStraightLine && !p.isTIR) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.sin(p.iRad) * rayLen, cy + Math.cos(p.iRad) * rayLen);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Sinar Pantul Lemah (selalu ada sebagian) atau Pemantulan Sempurna
+      const refX = cx + Math.sin(p.iRad) * rayLen;
+      const refY = cy - Math.cos(p.iRad) * rayLen;
+      ctx.strokeStyle = p.isTIR ? '#E11D48' : 'rgba(245, 158, 11, 0.32)';
+      ctx.lineWidth = p.isTIR ? 4 : 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(refX, refY);
+      ctx.stroke();
+
+      if (p.isTIR) {
+        drawAnimatedPhotons(ctx, cx, cy, refX, refY, '#FDA4AF', 0.35 / p.m1.n, 4);
+      } else {
+        // Sinar Bias di Medium 2
+        const outX = cx + Math.sin(p.rRad) * rayLen;
+        const outY = cy + Math.cos(p.rRad) * rayLen;
+        ctx.strokeStyle = '#6344F5';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(outX, outY);
+        ctx.stroke();
+        drawAnimatedPhotons(ctx, cx, cy, outX, outY, '#C4B5FD', 0.35 / p.m2.n, 4);
+      }
+
+      // Label Medium & Sudut
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '800 12px Inter, sans-serif';
+      ctx.fillText(`Medium 1: ${p.m1.name} (n = ${p.m1.n.toFixed(2)})`, 14, 24);
+      ctx.fillText(`Medium 2: ${p.m2.name} (n = ${p.m2.n.toFixed(2)})`, 14, cy + 22);
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 11px Inter, sans-serif';
+      ctx.fillText('Garis Normal', cx + 8, 22);
+      ctx.fillStyle = '#D97706';
+      ctx.fillText(`θᵢ = ${p.iDeg}°`, cx - 64, cy - 16);
+      ctx.fillStyle = p.isTIR ? '#E11D48' : '#4F46E5';
+      ctx.fillText(p.isTIR ? `Pantul Sempurna (${p.iDeg}°)` : `θᵣ = ${p.rDeg.toFixed(1)}°`, cx + 14, p.isTIR ? cy - 16 : cy + 36);
+    }
+
+    // =========================================================================
+    // RENDERER 2: DISPERSI PRISMA & EKSPERIMEN "AYO CARI TAHU" (GELAS + CERMIN)
+    // =========================================================================
+    function renderDispersiLab(ctx, w, h) {
+      const d = state.disp;
+      // Ruangan gelap agar spektrum warna menyala cerah
+      ctx.fillStyle = '#0B1120';
+      ctx.fillRect(0, 0, w, h);
+
+      const rainbow = [
+        { name: 'Merah',  color: '#EF4444', s: -0.28 },
+        { name: 'Jingga', color: '#F97316', s: -0.17 },
+        { name: 'Kuning', color: '#FACC15', s: -0.05 },
+        { name: 'Hijau',  color: '#22C55E', s:  0.07 },
+        { name: 'Biru',   color: '#3B82F6', s:  0.19 },
+        { name: 'Ungu',   color: '#A855F7', s:  0.31 }
+      ];
+
+      if (d.scene === 'prisma') {
+        const cx = w * 0.43;
+        const cy = h * 0.56;
+        const sz = Math.min(w, h) * 0.34;
+        const hitX = cx - sz * 0.45;
+        const hitY = cy - sz * 0.04;
+        const startX = 48;
+        const startY = hitY + Math.tan(((d.angle - 35) * Math.PI) / 180) * (hitX - startX) * 0.85;
+
+        // Senter di kiri
+        ctx.save();
+        ctx.translate(startX, startY);
+        ctx.rotate(Math.atan2(hitY - startY, hitX - startX));
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillRect(-34, -12, 30, 24);
+        ctx.fillStyle = d.flashlightOn ? '#FEF08A' : '#475569';
+        ctx.fillRect(-4, -10, 6, 20);
+        ctx.restore();
+
+        if (d.flashlightOn) {
+          // Sinar putih masuk
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(startX + 2, startY);
+          ctx.lineTo(hitX, hitY);
+          ctx.stroke();
+          drawAnimatedPhotons(ctx, startX + 2, startY, hitX, hitY, '#FFFFFF', 0.4, 3);
+
+          // 6 Berkas Spektrum keluar
+          const exitX = cx + sz * 0.45;
+          const endX = w - (d.showLabels ? 72 : 16);
+          rainbow.forEach(sp => {
+            const ey = hitY + sp.s * sz * 0.72;
+            const endY = ey + (sp.s * 1.45 + (d.angle - 35) * 0.004) * (endX - exitX);
+            const clampedEndY = Math.max(18, Math.min(h - 16, endY));
+
+            ctx.strokeStyle = sp.color;
+            ctx.lineWidth = 5.5;
+            ctx.beginPath();
+            ctx.moveTo(hitX, hitY);
+            ctx.lineTo(exitX, ey);
+            ctx.lineTo(endX, clampedEndY);
+            ctx.stroke();
+
+            if (d.showLabels) {
+              ctx.fillStyle = sp.color;
+              ctx.font = '800 11px Inter, sans-serif';
+              ctx.fillText(sp.name, endX + 8, clampedEndY + 4);
+            }
+          });
+        }
+
+        // Prisma Segitiga Kaca
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - sz);
+        ctx.lineTo(cx - sz * 0.92, cy + sz * 0.72);
+        ctx.lineTo(cx + sz * 0.92, cy + sz * 0.72);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
+        ctx.fill();
+        ctx.strokeStyle = '#7DD3FC';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '800 12px Inter, sans-serif';
+        ctx.fillText('Cahaya Putih Polikromatik', 14, 24);
+        ctx.fillStyle = '#7DD3FC';
+        ctx.fillText('Prisma Kaca', cx - 34, h - 12);
+      } else {
+        // EKSPERIMEN "AYO CARI TAHU" (HAL. 10): Segelas Air + Cermin Miring + Senter + Layar Kertas
+        const tableY = h * 0.82;
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(0, tableY, w, h - tableY);
+
+        // Kertas putih penangkap pelangi di dinding kanan
+        const wallX = w - 68;
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(wallX, 34, 46, h * 0.56);
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(wallX, 34, 46, h * 0.56);
+
+        // Gelas kaca berisi air di tengah
+        const gx = w * 0.52;
+        const gw = 114;
+        const gh = 132;
+        const gy = tableY - gh;
+
+        // Air di dalam gelas
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.36)';
+        ctx.fillRect(gx - gw / 2 + 4, gy + 26, gw - 8, gh - 30);
+
+        // Cermin kecil miring di dalam gelas air
+        const mRad = ((d.mirrorAngle - 90) * Math.PI) / 180;
+        const mCx = gx + 6;
+        const mCy = gy + 74;
+        ctx.save();
+        ctx.translate(mCx, mCy);
+        ctx.rotate(mRad);
+        ctx.fillStyle = '#E2E8F0';
+        ctx.fillRect(-5, -42, 10, 84);
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-5, -42, 10, 84);
+        ctx.restore();
+
+        // Dinding luar gelas
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(gx - gw / 2, gy, gw, gh);
+
+        // Senter di kiri bawah
+        const fx = 66;
+        const fy = tableY - 38;
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.rotate(Math.atan2(mCy - fy, mCx - fx));
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillRect(-34, -12, 34, 24);
+        ctx.fillStyle = d.flashlightOn ? '#FEF08A' : '#475569';
+        ctx.fillRect(-2, -10, 6, 20);
+        ctx.restore();
+
+        if (d.flashlightOn) {
+          // Berkas cahaya senter menuju cermin
+          const grad = ctx.createLinearGradient(fx, fy, mCx, mCy);
+          grad.addColorStop(0, 'rgba(254, 249, 195, 0.75)');
+          grad.addColorStop(1, 'rgba(254, 249, 195, 0.25)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(fx + 6, fy - 8);
+          ctx.lineTo(mCx, mCy - 18);
+          ctx.lineTo(mCx, mCy + 18);
+          ctx.lineTo(fx + 6, fy + 8);
+          ctx.closePath();
+          ctx.fill();
+
+          // Pelangi memantul dari cermin ke kertas putih!
+          const shiftY = (d.mirrorAngle - 45) * 3.2;
+          const targetCenterY = h * 0.34 + shiftY;
+          const visible = d.mirrorAngle >= 28 && d.mirrorAngle <= 62;
+          if (visible) {
+            rainbow.forEach((sp, idx) => {
+              const ty = targetCenterY + (idx - 2.5) * 11;
+              ctx.strokeStyle = sp.color;
+              ctx.lineWidth = 6;
+              ctx.globalAlpha = 0.72;
+              ctx.beginPath();
+              ctx.moveTo(mCx, mCy);
+              ctx.lineTo(wallX + 23, ty);
+              ctx.stroke();
+
+              // Bercak pelangi di kertas putih
+              ctx.globalAlpha = 0.95;
+              ctx.fillStyle = sp.color;
+              ctx.fillRect(wallX + 5, ty - 4, 36, 9);
+              if (d.showLabels) {
+                ctx.font = '800 9px Inter, sans-serif';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText(sp.name, wallX - 42, ty + 3);
+              }
+            });
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '800 11px Inter, sans-serif';
+        ctx.fillText('Ruangan Gelap — Eksperimen Ayo Cari Tahu (Hal. 10)', 14, 22);
+        ctx.fillStyle = '#7DD3FC';
+        ctx.fillText(`Cermin Miring (${d.mirrorAngle}°)`, gx - 48, tableY + 20);
+        ctx.fillStyle = '#CBD5E1';
+        ctx.fillText('Layar', wallX + 6, 26);
+      }
+    }
+
+    // =========================================================================
+    // RENDERER 3: BAYANGAN PAGI-SIANG-SORE & EKSPERIMEN SILINDER (HAL. 12-14)
+    // =========================================================================
+    function renderBayanganLab(ctx, w, h) {
+      const b = state.bay;
+
+      if (b.scene === 'matahari') {
+        if (b.autoCycle && state.isPlaying) {
+          b.hour += 0.018;
+          if (b.hour > 17.5) b.hour = 6.0;
+          const rng = document.getElementById('rng-bay-hour');
+          const lbl = document.getElementById('val-bay-hour');
+          if (rng) rng.value = b.hour;
+          if (lbl) lbl.textContent = formatHour(b.hour);
+        }
+
+        const t = (b.hour - 6) / 11.5;
+        const groundY = h * 0.73;
+
+        // Gradasi langit Pagi -> Siang -> Sore
+        const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+        if (b.hour < 9.5) {
+          sky.addColorStop(0, '#7DD3FC');
+          sky.addColorStop(1, '#FEF3C7');
+        } else if (b.hour <= 14.5) {
+          sky.addColorStop(0, '#0EA5E9');
+          sky.addColorStop(1, '#E0F2FE');
+        } else {
+          sky.addColorStop(0, '#312E81');
+          sky.addColorStop(0.55, '#9333EA');
+          sky.addColorStop(1, '#FDBA74');
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, groundY);
+
+        // Tanah
+        ctx.fillStyle = b.hour > 15 ? '#65A30D' : '#84CC16';
+        ctx.fillRect(0, groundY, w, h - groundY);
+        ctx.strokeStyle = '#3F6212';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(w, groundY);
+        ctx.stroke();
+
+        // Lintasan busur matahari
+        const arcAngle = Math.PI * (0.1 + t * 0.8);
+        const sunX = w * 0.5 + Math.cos(arcAngle) * (w * 0.39);
+        const sunY = groundY - Math.sin(arcAngle) * (groundY * 0.82);
+
+        ctx.save();
+        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, groundY, w * 0.39, groundY * 0.82, 0, Math.PI, 0);
+        ctx.stroke();
+        ctx.restore();
+
+        // Matahari
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 26 + Math.sin(canvasState.tick * 2) * 3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.32)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 17, 0, Math.PI * 2);
+        ctx.fillStyle = '#FACC15';
+        ctx.fill();
+
+        // Objek Penghalang di tengah
+        const ox = w * 0.5;
+        const ow = 44;
+        const oh = 88;
+        const oTop = groundY - oh;
+
+        // Sinar matahari menuju objek
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.9)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sunX, sunY);
+        ctx.lineTo(ox, oTop);
+        ctx.stroke();
+        ctx.restore();
+
+        const dx = ox - sunX;
+        const dy = Math.max(25, groundY - sunY);
+        const sLen = Math.max(-w * 0.44, Math.min(w * 0.44, (dx / dy) * oh * 1.15));
+
+        // Gambar Bayangan atau Tembus Cahaya
+        if (b.objType === 'gelap') {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          ctx.beginPath();
+          ctx.moveTo(ox - ow / 2, groundY);
+          ctx.lineTo(ox + ow / 2, groundY);
+          ctx.lineTo(ox + sLen + ow / 2, groundY + 24);
+          ctx.lineTo(ox + sLen - ow / 2, groundY + 24);
+          ctx.closePath();
+          ctx.fill();
+        } else if (b.objType === 'buram') {
+          ctx.save();
+          ctx.globalAlpha = 0.48;
+          ctx.fillStyle = b.buramColor;
+          ctx.beginPath();
+          ctx.moveTo(ox - ow / 2, groundY);
+          ctx.lineTo(ox + ow / 2, groundY);
+          ctx.lineTo(ox + sLen + ow / 2, groundY + 24);
+          ctx.lineTo(ox + sLen - ow / 2, groundY + 24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else {
+          // Benda Bening: Cahaya menembus tanpa bayangan
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.95)';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(ox, oTop + oh * 0.4);
+          ctx.lineTo(ox + sLen * 0.78, groundY + 14);
+          ctx.stroke();
+        }
+
+        // Gambar Objek (Kayu / Plastik Warna / Kaca Bening)
+        if (b.objType === 'gelap') {
+          ctx.fillStyle = '#78350F';
+          ctx.fillRect(ox - ow / 2, oTop, ow, oh);
+          ctx.strokeStyle = '#451A03';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(ox - ow / 2, oTop, ow, oh);
+        } else if (b.objType === 'buram') {
+          ctx.save();
+          ctx.globalAlpha = 0.68;
+          ctx.fillStyle = b.buramColor;
+          ctx.fillRect(ox - ow / 2, oTop, ow, oh);
+          ctx.restore();
+          ctx.strokeStyle = '#0F172A';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ox - ow / 2, oTop, ow, oh);
+        } else {
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.42)';
+          ctx.fillRect(ox - ow / 2, oTop, ow, oh);
+          ctx.strokeStyle = '#0284C7';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(ox - ow / 2, oTop, ow, oh);
+        }
+
+        ctx.fillStyle = b.hour > 14.5 ? '#FFFFFF' : '#0F172A';
+        ctx.font = '800 12px Inter, sans-serif';
+        ctx.fillText(`Pukul ${formatHour(b.hour)}`, 14, 24);
+        ctx.fillText('← Barat (Sore)', 14, groundY - 10);
+        ctx.fillText('Timur (Pagi) →', w - 102, groundY - 10);
+      } else {
+        // EKSPERIMEN SILINDER (BUKU HAL. 12–13): Bentuk bayangan bulat vs persegi panjang
+        ctx.fillStyle = '#FEF9C3';
+        ctx.fillRect(0, 0, w, h);
+
+        const lampX = 40 + (85 - b.lampDistance) * (w * 0.003);
+        const midY = h * 0.52;
+        const cylX = w * 0.48;
+        const screenX = w * 0.72;
+
+        // Kerucut cahaya dari senter ke layar
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(lampX + 20, midY - 14);
+        ctx.lineTo(screenX + 18, 22);
+        ctx.lineTo(screenX + 18, h - 22);
+        ctx.lineTo(lampX + 20, midY + 14);
+        ctx.closePath();
+        ctx.fill();
+
+        // Senter biru
+        ctx.fillStyle = '#2563EB';
+        ctx.fillRect(lampX - 28, midY - 13, 44, 26);
+        ctx.fillStyle = '#1E40AF';
+        ctx.fillRect(lampX + 10, midY - 18, 12, 36);
+
+        // Layar kertas putih di kanan
+        const scW = w * 0.22;
+        const scH = h * 0.76;
+        const scTop = midY - scH / 2;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(screenX, scTop, scW, scH);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(screenX, scTop, scW, scH);
+
+        // Skala bayangan dipengaruhi jarak senter
+        const distFactor = 0.65 + ((85 - b.lampDistance) / 60) * 0.6;
+
+        if (b.cylinderOrient === 'samping') {
+          // Silinder berdiri -> bayangan Persegi Panjang
+          ctx.fillStyle = '#86EFAC';
+          ctx.strokeStyle = '#14532D';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(cylX - 30, midY - 56, 60, 112);
+          ctx.strokeRect(cylX - 30, midY - 56, 60, 112);
+          ctx.beginPath();
+          ctx.ellipse(cylX, midY - 56, 30, 10, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#BBF7D0';
+          ctx.fill();
+          ctx.stroke();
+
+          // Bayangan persegi panjang di layar
+          const shW = Math.min(scW - 18, 56 * distFactor);
+          const shH = Math.min(scH - 22, 115 * distFactor);
+          ctx.fillStyle = '#57534E';
+          ctx.fillRect(screenX + (scW - shW) / 2, midY - shH / 2, shW, shH);
+        } else {
+          // Silinder rebahan menghadap senter -> bayangan Lingkaran / Bulat
+          ctx.fillStyle = '#86EFAC';
+          ctx.strokeStyle = '#14532D';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(cylX - 48, midY - 34, 96, 68);
+          ctx.strokeRect(cylX - 48, midY - 34, 96, 68);
+          ctx.beginPath();
+          ctx.ellipse(cylX - 48, midY, 12, 34, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#BBF7D0';
+          ctx.fill();
+          ctx.stroke();
+
+          // Bayangan bulat/oval di layar
+          const rad = Math.min(scW * 0.42, 42 * distFactor);
+          ctx.fillStyle = '#57534E';
+          ctx.beginPath();
+          ctx.ellipse(screenX + scW / 2, midY, rad * 0.85, rad * 1.15, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 12px Inter, sans-serif';
+        ctx.fillText('Eksperimen Bayangan Silinder (Buku Bab 4 Hal. 12–13)', 14, 24);
+        ctx.fillText(b.cylinderOrient === 'alas' ? 'Bayangan: BULAT' : 'Bayangan: PERSEGI PANJANG', screenX - 10, h - 12);
+      }
+    }
+
+    // =========================================================================
+    // RENDERER 4: PEMANTULAN TERATUR VS TIDAK TERATUR (BAUR)
+    // =========================================================================
+    function renderPantulLab(ctx, w, h) {
+      const p = state.pan;
+      const surfY = h * 0.72;
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(0, 0, w, surfY);
+
+      const waveAmp = p.surface === 'cermin' ? 0 : (p.waveHeight / 100) * 14;
+
+      function getSurfY(x) {
+        if (p.surface === 'cermin') return surfY;
+        if (p.surface === 'air') return surfY + Math.sin(x * 0.055 + canvasState.tick) * waveAmp;
+        // Permukaan kasar zigzag
+        return surfY + Math.sin(x * 0.17) * waveAmp * 0.85 + Math.cos(x * 0.31) * waveAmp * 0.4;
+      }
+
+      // Gambar Permukaan
+      ctx.beginPath();
+      ctx.moveTo(0, getSurfY(0));
+      for (let x = 0; x <= w; x += 4) ctx.lineTo(x, getSurfY(x));
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fillStyle = p.surface === 'cermin' ? '#CBD5E1' : p.surface === 'air' ? '#7DD3FC' : '#D6D3D1';
+      ctx.fill();
+      ctx.strokeStyle = p.surface === 'kasar' ? '#57534E' : '#0284C7';
+      ctx.lineWidth = p.surface === 'cermin' ? 4 : 2.5;
+      ctx.stroke();
+
+      const iRad = (p.angle * Math.PI) / 180;
+      const hitPoints = p.rayCount === 1
+        ? [w * 0.5]
+        : [w * 0.22, w * 0.36, w * 0.5, w * 0.64, w * 0.78];
+
+      if (p.showProtractor) {
+        const midX = w * 0.5;
+        const midY = getSurfY(midX);
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(midX, 24);
+        ctx.lineTo(midX, midY);
+        ctx.stroke();
+        ctx.restore();
+        drawProtractor(ctx, midX, midY, Math.min(w, h) * 0.25);
+      }
+
+      const len = Math.min(w * 0.38, surfY - 26);
+
+      hitPoints.forEach((hx, idx) => {
+        const hy = getSurfY(hx);
+        const inX = hx - Math.sin(iRad) * len;
+        const inY = hy - Math.cos(iRad) * len;
+
+        // Sinar datang sejajar
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = p.rayCount === 1 ? 4 : 2.8;
+        ctx.beginPath();
+        ctx.moveTo(inX, inY);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+        drawAnimatedPhotons(ctx, inX, inY, hx, hy, '#FEF08A', 0.35, 3);
+
+        // Hitung kemiringan lokal permukaan (turunan numerik) untuk fisika pantul akurat!
+        const slope = (getSurfY(hx + 3) - getSurfY(hx - 3)) / 6;
+        const normalTilt = Math.atan(slope); // sudut normal terhadap vertikal
+        const reflectAngle = iRad + 2 * normalTilt;
+
+        const outX = hx + Math.sin(reflectAngle) * len;
+        const outY = hy - Math.cos(reflectAngle) * len;
+
+        ctx.strokeStyle = '#6344F5';
+        ctx.lineWidth = p.rayCount === 1 ? 4 : 2.8;
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(outX, outY);
+        ctx.stroke();
+        drawAnimatedPhotons(ctx, hx, hy, outX, outY, '#C4B5FD', 0.35, 3);
+      });
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '800 12px Inter, sans-serif';
+      ctx.fillText(p.surface === 'cermin' ? 'CERMIN DATAR (Pemantulan Teratur)' : p.surface === 'air' ? 'AIR BERGELOMBANG (Pemantulan Baur)' : 'PERMUKAAN KASAR (Pemantulan Baur)', 14, 24);
+      ctx.fillStyle = '#D97706';
+      ctx.font = '700 11px Inter, sans-serif';
+      ctx.fillText('● Sinar Datang', 14, h - 14);
+      ctx.fillStyle = '#4F46E5';
+      ctx.fillText('● Sinar Pantul', 120, h - 14);
+    }
+
+    // =========================================================================
+    // RENDERER 5: CAHAYA MERAMBAT LURUS (3 KARTON BERLUBANG)
+    // =========================================================================
+    function renderLurusLab(ctx, w, h) {
+      const l = state.lur;
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, 0, w, h);
+
+      const midY = h * 0.52;
+      const srcX = 56;
+      const c1X = w * 0.28;
+      const c2X = w * 0.50;
+      const c3X = w * 0.72;
+      const eyeX = w - 48;
+      const holeR = 11;
+      const cardH = 148;
+      const c2HoleY = midY + l.cardOffset;
+      const aligned = Math.abs(l.cardOffset) <= 5;
+
+      // Meja alas
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(0, h * 0.85, w, h * 0.15);
+
+      // Sumber Cahaya (Lilin atau Senter)
+      if (l.sourceType === 'lilin') {
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(srcX - 10, midY + 16, 20, h * 0.85 - (midY + 16));
+        // Api lilin menyala
+        const flicker = Math.sin(canvasState.tick * 4) * 2;
+        ctx.beginPath();
+        ctx.ellipse(srcX, midY, 10, 18 + flicker, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#F97316';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(srcX, midY + 3, 5, 10, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#FEF08A';
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillRect(srcX - 30, midY - 12, 34, 24);
+        ctx.fillStyle = '#FEF08A';
+        ctx.fillRect(srcX + 2, midY - 10, 6, 20);
+      }
+
+      // Gambar berkas cahaya merambat lurus
+      const beamEndX = aligned ? eyeX - 12 : c2X - 5;
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.92)';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(srcX + 10, midY);
+      ctx.lineTo(beamEndX, midY);
+      ctx.stroke();
+      drawAnimatedPhotons(ctx, srcX + 10, midY, beamEndX, midY, '#FFFFFF', 0.45, aligned ? 6 : 3);
+
+      // Helper gambar karton berlubang
+      function drawCard(x, holeY, label, highlight = false) {
+        const top = holeY - cardH / 2;
+        ctx.fillStyle = highlight ? '#A78BFA' : '#94A3B8';
+        // Bagian atas lubang
+        ctx.fillRect(x - 6, top, 12, holeY - holeR - top);
+        // Bagian bawah lubang
+        ctx.fillRect(x - 6, holeY + holeR, 12, top + cardH - (holeY + holeR));
+        ctx.strokeStyle = highlight ? '#FACC15' : '#475569';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - 6, top, 12, holeY - holeR - top);
+        ctx.strokeRect(x - 6, holeY + holeR, 12, top + cardH - (holeY + holeR));
+
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '800 10px Inter, sans-serif';
+        ctx.fillText(label, x - 22, h * 0.93);
+      }
+
+      drawCard(c1X, midY, 'Karton 1');
+      drawCard(c2X, c2HoleY, 'Karton 2 ↕', true);
+      drawCard(c3X, midY, 'Karton 3');
+
+      // Ikon Mata Pengamat di kanan
+      ctx.save();
+      ctx.translate(eyeX, midY);
+      ctx.fillStyle = aligned ? '#34D399' : '#475569';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.arc(-4, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = aligned ? '#6EE7B7' : '#FCA5A5';
+      ctx.font = '800 12px Inter, sans-serif';
+      ctx.fillText(aligned ? 'TERLIHAT! Cahaya merambat lurus menembus 3 lubang.' : 'TERHALANG! Geser Karton 2 (ungu) ke tengah hingga sejajar.', 14, 24);
+    }
+
+    // Loop Animasi Utama 60 FPS
+    function animateMainLab() {
+      if (state.isPlaying) {
+        canvasState.tick += 0.035;
+      }
+      if (canvasState.ctx) {
+        const ctx = canvasState.ctx;
+        const w = canvasState.w;
+        const h = canvasState.h;
+        ctx.clearRect(0, 0, w, h);
+
+        if (state.activeLab === 'snellius') renderSnelliusLab(ctx, w, h);
+        else if (state.activeLab === 'dispersi') renderDispersiLab(ctx, w, h);
+        else if (state.activeLab === 'bayangan') renderBayanganLab(ctx, w, h);
+        else if (state.activeLab === 'pantul') renderPantulLab(ctx, w, h);
+        else renderLurusLab(ctx, w, h);
+      }
+      requestAnimationFrame(animateMainLab);
+    }
+
+    // =========================================================================
+    // 9. INISIALISASI APLIKASI SAAT WINDOW ONLOAD
+    // =========================================================================
+    window.onload = function () {
+      try {
+        updateHeaderStats();
+        renderNavBar();
+        renderStageHeader();
+        renderControlsPanel();
+        renderMissionsPanel();
+        updateTelemetryBar();
+        renderJournalSection();
+
+        resizeLabCanvas();
+        bindCanvasPointerEvents();
+
+        const wrap = document.getElementById('lab-canvas-wrap');
+        if (window.ResizeObserver && wrap) {
+          new ResizeObserver(resizeLabCanvas).observe(wrap);
+        }
+        window.addEventListener('resize', resizeLabCanvas);
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+
+        animateMainLab();
+      } catch (err) {
+        showToast('Terjadi kendala inisialisasi lab. Silakan muat ulang halaman.', 'error');
+      }
+    };
+  </script>
+</body>
+</html>
